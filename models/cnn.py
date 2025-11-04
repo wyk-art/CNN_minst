@@ -5,20 +5,29 @@ import torch.nn.functional as F
 class CNN(nn.Module):
     def __init__(self):
         super(CNN, self).__init__()
-        #第一层卷积：1通道（灰度）->32通道
-        self.conv1 = nn.Conv2d(1, 32,3, 1)
-        # 第二层卷积：32->64通道
-        self.conv2 = nn.Conv2d(32, 64, 3, 1)
+        #第一层卷积：1通道（灰度）->16通道
+        self.conv1 = nn.Sequential(
+            nn.Conv2d(1, 16,3, 1,2),
+        #激活函数
+            nn.ReLU(),
+        #池化、下采样
+            nn.MaxPool2d(kernel_size=2),
+        )
+        # 第二层卷积：16->32通道
+        self.conv2 = nn.Sequential(
+            nn.Conv2d(16, 32, 3, 1, 2),
+            # 激活函数
+            nn.ReLU(),
+            # 池化、下采样
+            nn.MaxPool2d(kernel_size=2),
+        )
 
-        #全连接层
-        self.fc1 = nn.Linear(9216, 128)
-        self.fc2 = nn.Linear(128, 10)
+        #建立全卷积连接层
+        self.out = nn.Linear(2048, 10)
 
     def forward(self, x):
-        x = F.relu(self.conv1(x))
-        x = F.relu(self.conv2(x))
-        x = F.max_pool2d(x,2)
-        x = torch.flatten(x,1)
-        x = F.relu(self.fc1(x))
-        x = self.fc2(x)
-        return x
+        x = self.conv1(x)
+        x = self.conv2(x)
+        x = x.view(x.size(0), -1)
+        output = self.out(x)
+        return output
