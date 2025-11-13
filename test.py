@@ -13,7 +13,7 @@ def main():
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = CNN().to(device)
-    model.load_state_dict(torch.load("mnist_cnn.pth", map_location=device))
+    model.load_state_dict(torch.load("mnist_cnn_acc_99.47.pth", map_location=device))
     model.eval()
 
     correct = 0
